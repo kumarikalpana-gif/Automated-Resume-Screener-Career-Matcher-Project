@@ -17,7 +17,7 @@ class TestResumeScreenerApp(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn(
-            b"Automated Resume Screener",
+            b"Resume Screener & Career Matcher",
             response.data
         )
 

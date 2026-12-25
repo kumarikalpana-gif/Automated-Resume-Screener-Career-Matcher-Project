@@ -1,4 +1,4 @@
-from flask import Flask, jsonify
+from flask import Flask, jsonify, render_template
 from app.config import Config
 from app.routes import main
 
@@ -13,7 +13,7 @@ def create_app(config_class=Config):
     # Application homepage
     @app.route("/")
     def home():
-        return "Automated Resume Screener & Career Matcher API is running!"
+        return render_template("index.html")
 
     # Register versioned API routes
     app.register_blueprint(main, url_prefix="/api/v1")
