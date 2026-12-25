@@ -18,14 +18,14 @@ class TestResumeRoutes(unittest.TestCase):
     def create_test_pdf(self):
         pdf = pymupdf.open()
         page = pdf.new_page()
-        page.insert_text((72, 72), "Python Developer Resume")
+        page.insert_text((72, 72), "Python Developer Resume with Flask and SQL")
         pdf_bytes = pdf.tobytes()
         pdf.close()
         return pdf_bytes
 
     def create_test_docx(self):
         document = Document()
-        document.add_paragraph("Python Developer Resume")
+        document.add_paragraph("Python Developer Resume with Flask and SQL")
 
         buffer = BytesIO()
         document.save(buffer)
@@ -71,6 +71,11 @@ class TestResumeRoutes(unittest.TestCase):
             response.json["extracted_text"]
         )
 
+        self.assertEqual(
+            response.get_json()["detected_skills"],
+            ["Python", "Flask", "SQL"]
+        )
+
     def test_processes_valid_docx(self):
         response = self.client.post(
             "/api/v1/resumes/parse",
@@ -87,6 +92,11 @@ class TestResumeRoutes(unittest.TestCase):
         self.assertIn(
             "Python Developer Resume",
             response.json["extracted_text"]
+        )
+
+        self.assertEqual(
+            response.get_json()["detected_skills"],
+            ["Python", "Flask", "SQL"]
         )
 
 

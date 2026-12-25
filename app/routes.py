@@ -1,6 +1,10 @@
 
 from flask import Blueprint, jsonify, request
 
+from app.matching import calculate_skill_match
+
+from app.skill_extractor import extract_skills
+
 from app.file_validator import (
     validate_resume_file,
     validate_file_content,
@@ -65,8 +69,50 @@ def parse_resume():
             "message": "No selectable text was found in the resume."
         }), 422
 
+    
+    detected_skills = extract_skills(extracted_text)
+
     return jsonify({
         "status": "success",
         "message": "Resume processed successfully.",
-        "extracted_text": extracted_text
+        "extracted_text": extracted_text,
+        "detected_skills": detected_skills
+    }), 200
+
+
+
+
+@main.route("/matching/analyze", methods=["POST"])
+def analyze_matching():
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "status": "error",
+            "message": "A valid JSON request body is required."
+        }), 400
+
+    resume_skills = data.get("resume_skills")
+    required_skills = data.get("required_skills")
+
+    if not isinstance(resume_skills, list) or not isinstance(required_skills, list):
+        return jsonify({
+            "status": "error",
+            "message": "resume_skills and required_skills must be lists."
+        }), 400
+
+    try:
+        result = calculate_skill_match(
+            resume_skills,
+            required_skills
+        )
+    except ValueError as error:
+        return jsonify({
+            "status": "error",
+            "message": str(error)
+        }), 400
+
+    return jsonify({
+        "status": "success",
+        "matching_result": result
     }), 200
