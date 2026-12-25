@@ -1,3 +1,7 @@
+import json
+
+from app.workflow.orchestrator import run_resume_workflow
+
 from flask import Blueprint, jsonify, request
 from werkzeug.utils import secure_filename
 
@@ -152,3 +156,51 @@ def analyze_matching():
         "status": "success",
         "matching_result": result
     }), 200
+
+
+@main.route("/workflow/run", methods=["POST"])
+def run_workflow():
+    uploaded_file = request.files.get("resume")
+
+    if uploaded_file is None:
+        return jsonify({
+            "status": "error",
+            "message": "No resume file was provided."
+        }), 400
+
+    try:
+        required_skills = json.loads(
+            request.form.get("required_skills", "")
+        )
+    except (ValueError, TypeError):
+        return jsonify({
+            "status": "error",
+            "message": "Required skills must be valid JSON."
+        }), 400
+
+    if not isinstance(required_skills, list):
+        return jsonify({
+            "status": "error",
+            "message": "Required skills must be a list."
+        }), 400
+
+    try:
+        result = run_resume_workflow(
+            filename=uploaded_file.filename or "",
+            file_bytes=uploaded_file.read(),
+            required_skills=required_skills
+        )
+
+        return jsonify(result), 200
+
+    except ValueError as error:
+        return jsonify({
+            "status": "error",
+            "message": str(error)
+        }), 400
+
+    except Exception:
+        return jsonify({
+            "status": "error",
+            "message": "The workflow could not be completed."
+        }), 500
