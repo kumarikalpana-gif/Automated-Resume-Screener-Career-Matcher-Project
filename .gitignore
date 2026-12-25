@@ -22,3 +22,7 @@ private_resumes/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+
+# Uploaded resume files and local application data
+instance/

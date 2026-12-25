@@ -1,6 +1,8 @@
 
 import unittest
 from io import BytesIO
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import pymupdf
 from docx import Document
@@ -18,14 +20,19 @@ class TestResumeRoutes(unittest.TestCase):
     def create_test_pdf(self):
         pdf = pymupdf.open()
         page = pdf.new_page()
-        page.insert_text((72, 72), "Python Developer Resume with Flask and SQL")
+        page.insert_text(
+            (72, 72),
+            "Python Developer Resume with Flask and SQL"
+        )
         pdf_bytes = pdf.tobytes()
         pdf.close()
         return pdf_bytes
 
     def create_test_docx(self):
         document = Document()
-        document.add_paragraph("Python Developer Resume with Flask and SQL")
+        document.add_paragraph(
+            "Python Developer Resume with Flask and SQL"
+        )
 
         buffer = BytesIO()
         document.save(buffer)
@@ -53,7 +60,16 @@ class TestResumeRoutes(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 400)
 
-    def test_processes_valid_pdf(self):
+    @patch("app.routes.save_resume_record")
+    @patch("app.routes.save_resume")
+    def test_processes_valid_pdf(
+        self,
+        mock_save_resume,
+        mock_save_record
+    ):
+        mock_save_resume.return_value = "resumes/test.pdf"
+        mock_save_record.return_value = SimpleNamespace(id=1)
+
         response = self.client.post(
             "/api/v1/resumes/parse",
             data={
@@ -64,19 +80,30 @@ class TestResumeRoutes(unittest.TestCase):
             }
         )
 
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 201)
         self.assertEqual(response.json["status"], "success")
-        self.assertIn(
-            "Python Developer Resume",
-            response.json["extracted_text"]
-        )
+        self.assertEqual(response.json["resume_id"], 1)
 
         self.assertEqual(
-            response.get_json()["detected_skills"],
+            response.json["detected_skills"],
             ["Python", "Flask", "SQL"]
         )
 
-    def test_processes_valid_docx(self):
+        self.assertNotIn("extracted_text", response.json)
+
+        mock_save_resume.assert_called_once()
+        mock_save_record.assert_called_once()
+
+    @patch("app.routes.save_resume_record")
+    @patch("app.routes.save_resume")
+    def test_processes_valid_docx(
+        self,
+        mock_save_resume,
+        mock_save_record
+    ):
+        mock_save_resume.return_value = "resumes/test.docx"
+        mock_save_record.return_value = SimpleNamespace(id=2)
+
         response = self.client.post(
             "/api/v1/resumes/parse",
             data={
@@ -87,17 +114,55 @@ class TestResumeRoutes(unittest.TestCase):
             }
         )
 
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 201)
         self.assertEqual(response.json["status"], "success")
-        self.assertIn(
-            "Python Developer Resume",
-            response.json["extracted_text"]
-        )
+        self.assertEqual(response.json["resume_id"], 2)
 
         self.assertEqual(
-            response.get_json()["detected_skills"],
+            response.json["detected_skills"],
             ["Python", "Flask", "SQL"]
         )
+
+        self.assertNotIn("extracted_text", response.json)
+
+        mock_save_resume.assert_called_once()
+        mock_save_record.assert_called_once()
+
+
+
+    @patch("app.routes.delete_resume")
+    @patch("app.routes.save_resume_record")
+    @patch("app.routes.save_resume")
+    def test_deletes_file_when_database_save_fails(
+        self,
+        mock_save_resume,
+        mock_save_record,
+        mock_delete_resume
+    ):
+        mock_save_resume.return_value = "resumes/test.pdf"
+        mock_save_record.side_effect = Exception(
+            "Database connection failed"
+        )
+
+        response = self.client.post(
+            "/api/v1/resumes/parse",
+            data={
+                "resume": (
+                    BytesIO(self.create_test_pdf()),
+                    "resume.pdf"
+                )
+            }
+        )
+
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(response.json["status"], "error")
+
+        mock_delete_resume.assert_called_once_with(
+            "resumes/test.pdf"
+        )
+
+
+
 
 
     def test_rejects_oversized_file(self):
@@ -118,8 +183,5 @@ class TestResumeRoutes(unittest.TestCase):
         self.assertIn("5 MB", response.json["message"])
 
 
-
-
 if __name__ == "__main__":
     unittest.main()
-

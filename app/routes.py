@@ -1,5 +1,5 @@
-
 from flask import Blueprint, jsonify, request
+from werkzeug.utils import secure_filename
 
 from app.matching import calculate_skill_match
 
@@ -13,6 +13,11 @@ from app.resume_parser import (
     extract_text_from_pdf,
     extract_text_from_docx,
 )
+
+from app.storage.local_storage import save_resume, delete_resume
+from app.database.resume_repository import save_resume_record
+
+
 
 main = Blueprint("main", __name__)
 
@@ -48,6 +53,14 @@ def parse_resume():
             "message": "Only PDF and DOCX files are allowed."
         }), 400
 
+    safe_filename = secure_filename(filename)
+
+    if not safe_filename:
+        return jsonify({
+            "status": "error",
+            "message": "Invalid filename."
+        }), 400
+
     file_bytes = uploaded_file.read()
 
     if not validate_file_content(filename, file_bytes):
@@ -56,9 +69,9 @@ def parse_resume():
             "message": "The uploaded file is invalid or corrupted."
         }), 400
 
-    extension = filename.lower().rsplit(".", 1)[-1]
+    extension = "." + filename.rsplit(".", 1)[-1].lower()
 
-    if extension == "pdf":
+    if extension == ".pdf":
         extracted_text = extract_text_from_pdf(file_bytes)
     else:
         extracted_text = extract_text_from_docx(file_bytes)
@@ -69,16 +82,39 @@ def parse_resume():
             "message": "No selectable text was found in the resume."
         }), 422
 
-    
     detected_skills = extract_skills(extracted_text)
+
+    storage_key = None
+
+    try:
+        storage_key = save_resume(file_bytes, extension)
+
+        saved_resume = save_resume_record(
+            original_filename=safe_filename,
+            file_type=extension,
+            file_size=len(file_bytes),
+            storage_key=storage_key,
+            detected_skills=detected_skills
+        )
+
+    except Exception:
+        if storage_key is not None:
+            try:
+                delete_resume(storage_key)
+            except OSError:
+                pass
+
+        return jsonify({
+            "status": "error",
+            "message": "Resume could not be saved. Please try again."
+        }), 500
 
     return jsonify({
         "status": "success",
-        "message": "Resume processed successfully.",
-        "extracted_text": extracted_text,
+        "message": "Resume processed and saved successfully.",
+        "resume_id": saved_resume.id,
         "detected_skills": detected_skills
-    }), 200
-
+    }), 201
 
 
 
