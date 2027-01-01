@@ -7,8 +7,13 @@ class Config:
         "local-development-key"
     )
 
-    DEBUG = True
+    DEBUG = os.environ.get(
+        "FLASK_DEBUG",
+        "false"
+    ).lower() in ("true", "1", "yes")
+
     MAX_CONTENT_LENGTH = 5 * 1024 * 1024  # 5 MB
+
 
 class TestingConfig(Config):
     TESTING = True
