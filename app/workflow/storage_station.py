@@ -1,6 +1,4 @@
-
-from app.storage.local_storage import save_resume, delete_resume
-
+from app.storage.storage_service import save_resume, delete_resume
 from app.database.resume_repository import save_resume_record
 
 

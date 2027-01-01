@@ -7,7 +7,7 @@ from app.workflow.delivery_station import process_delivery
 from app.workflow.extraction import process_job_description_extraction
 
 from app.workflow.extraction import process_job_description_extraction
-from app.storage.local_storage import save_document, delete_document
+from app.storage.storage_service import save_document, delete_document
 from app.database.workflow_repository import save_workflow_records
 
 
