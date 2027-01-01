@@ -12,7 +12,7 @@ class Config:
         "false"
     ).lower() in ("true", "1", "yes")
 
-    MAX_CONTENT_LENGTH = 5 * 1024 * 1024  # 5 MB
+    MAX_CONTENT_LENGTH = 11 * 1024 * 1024  # 11 MB total request limit  # 5 MB
 
 
 class TestingConfig(Config):

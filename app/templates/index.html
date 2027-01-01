@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -15,11 +16,50 @@
 
     <main>
         <section class="upload-section">
-            <h2>Upload Your Resume</h2>
-            <p>Upload a PDF or DOCX resume (maximum 5 MB).</p>
+            <h2>Recruiter Screening Workspace</h2>
+            <p>Upload a job description and candidate resume (PDF or DOCX, maximum 5 MB each).</p>
 
             <form id="workflow-form">
-                <label for="resume">Select Resume:</label>
+
+                <label for="job-description">Upload Job Description:</label>
+                <input
+                    type="file"
+                    id="job-description"
+                    name="job_description"
+                    accept=".pdf,.docx"
+                    required
+                >
+
+                <button type="button" id="preview-button">
+                    Extract Job Skills
+                </button>
+
+                <label for="job-title">Job Title:</label>
+                <input
+                    type="text"
+                    id="job-title"
+                    name="job_title"
+                    placeholder="Example: Python Developer"
+                    required
+                >
+
+                <label for="company">Company Name:</label>
+                <input
+                    type="text"
+                    id="company"
+                    name="company"
+                    placeholder="Example: Demo Company"
+                    required
+                >
+
+                <label for="required-skills">Review and Edit Required Skills:</label>
+                <textarea
+                    id="required-skills"
+                    placeholder="Extracted skills will appear here. Edit them if needed."
+                    required
+                ></textarea>
+
+                <label for="resume">Upload Candidate Resume:</label>
                 <input
                     type="file"
                     id="resume"
@@ -28,22 +68,16 @@
                     required
                 >
 
-                <label for="required-skills">Required Job Skills:</label>
-                <textarea
-                    id="required-skills"
-                    placeholder="Example: Python, SQL, Flask, Docker"
-                    required
-                ></textarea>
-
                 <button type="submit" id="analyze-button">
-                    Analyze Resume
+                    Analyze Candidate
                 </button>
+
             </form>
         </section>
 
         <section class="results-section">
             <h2>Screening Results</h2>
-            <div id="workflow-status">Waiting for resume submission.</div>
+            <div id="workflow-status">Waiting for job description upload.</div>
             <div id="results"></div>
         </section>
     </main>

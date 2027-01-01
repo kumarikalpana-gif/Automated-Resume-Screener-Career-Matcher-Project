@@ -1,6 +1,10 @@
 import json
 
-from app.workflow.orchestrator import run_resume_workflow
+from app.workflow.orchestrator import (
+    run_resume_workflow,
+    preview_job_description,
+    run_two_document_workflow
+)
 
 from flask import Blueprint, jsonify, request
 from werkzeug.utils import secure_filename
@@ -66,6 +70,15 @@ def parse_resume():
         }), 400
 
     file_bytes = uploaded_file.read()
+
+    MAX_RESUME_SIZE = 5 * 1024 * 1024
+
+    if len(file_bytes) > MAX_RESUME_SIZE:
+        return jsonify({
+            "status": "error",
+            "message": "Resume exceeds the 5 MB size limit."
+        }), 413
+
 
     if not validate_file_content(filename, file_bytes):
         return jsonify({
@@ -158,14 +171,66 @@ def analyze_matching():
     }), 200
 
 
-@main.route("/workflow/run", methods=["POST"])
-def run_workflow():
-    uploaded_file = request.files.get("resume")
+@main.route("/workflow/preview", methods=["POST"])
+def preview_workflow():
+    uploaded_file = request.files.get("job_description")
 
     if uploaded_file is None:
         return jsonify({
             "status": "error",
+            "message": "No job description file was provided."
+        }), 400
+
+    try:
+        result = preview_job_description(
+            filename=uploaded_file.filename or "",
+            file_bytes=uploaded_file.read()
+        )
+
+        return jsonify(result), 200
+
+    except ValueError as error:
+        return jsonify({
+            "status": "error",
+            "message": str(error)
+        }), 400
+
+    except Exception:
+        return jsonify({
+            "status": "error",
+            "message": "Job description preview could not be completed."
+        }), 500
+
+
+
+
+
+
+
+@main.route("/workflow/run", methods=["POST"])
+def run_workflow():
+    job_description = request.files.get("job_description")
+    resume = request.files.get("resume")
+
+    if job_description is None:
+        return jsonify({
+            "status": "error",
+            "message": "No job description file was provided."
+        }), 400
+
+    if resume is None:
+        return jsonify({
+            "status": "error",
             "message": "No resume file was provided."
+        }), 400
+
+    job_title = request.form.get("job_title", "").strip()
+    company = request.form.get("company", "").strip()
+
+    if not job_title or not company:
+        return jsonify({
+            "status": "error",
+            "message": "Job title and company name are required."
         }), 400
 
     try:
@@ -185,13 +250,17 @@ def run_workflow():
         }), 400
 
     try:
-        result = run_resume_workflow(
-            filename=uploaded_file.filename or "",
-            file_bytes=uploaded_file.read(),
+        result = run_two_document_workflow(
+            job_description_filename=job_description.filename or "",
+            job_description_bytes=job_description.read(),
+            resume_filename=resume.filename or "",
+            resume_bytes=resume.read(),
+            job_title=job_title,
+            company=company,
             required_skills=required_skills
         )
 
-        return jsonify(result), 200
+        return jsonify(result), 201
 
     except ValueError as error:
         return jsonify({
@@ -202,5 +271,5 @@ def run_workflow():
     except Exception:
         return jsonify({
             "status": "error",
-            "message": "The workflow could not be completed."
+            "message": "The two-document workflow could not be completed."
         }), 500
