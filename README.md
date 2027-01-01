@@ -1,250 +1,534 @@
 # Automated Resume Screener & Career Matcher
 ### Cloud Computing Project-Based Learning (PBL)
 
-<p align="center">
-  <strong>A cloud-deployed web application for resume screening and job-description matching</strong>
-</p>
+**A Cloud-Based Resume Screening and Career Matching System**
 
 ---
 
 ## 1. Project Overview
 
-The **Automated Resume Screener & Career Matcher** is a cloud-based web application designed to help recruiters evaluate candidate resumes against job descriptions.
+The Automated Resume Screener & Career Matcher is a cloud-based web application that automates the initial screening of candidate resumes against job descriptions.
 
-Recruiters upload a job description and a candidate resume in PDF or DOCX format. The application extracts text from both documents, identifies technical skills, compares the candidate's skills with the job's required skills, calculates a matching percentage, and stores the documents and screening results.
+Recruiters upload a job description and a candidate resume in PDF or DOCX format. The application extracts document text, identifies technical skills, compares candidate skills with job requirements, calculates a matching percentage, and stores the documents and screening results using cloud infrastructure.
 
-The application uses a Flask backend, PostgreSQL database, private cloud object storage, Docker containerization, and cloud deployment.
+The application is developed using Python and Flask, uses PostgreSQL for structured data, Neon Object Storage for document storage, Docker for containerization, and Render for cloud deployment.
 
 ## 2. Problem Statement
 
-Recruiters may need to review a large number of resumes manually to identify candidates who meet a job's technical requirements.
+Traditional resume screening involves manually reading resumes and comparing candidate qualifications with job requirements.
 
-Manual screening can be time-consuming and may result in inconsistent comparisons.
+This process can be time-consuming and inconsistent.
 
-This project addresses that problem by providing a structured workflow to:
+The proposed system provides a structured workflow that:
 
-- Process resumes and job descriptions.
-- Identify technical skills.
-- Compare required skills with candidate skills.
-- Calculate a matching percentage.
-- Display matched and missing skills.
-- Store screening records for later reference.
+- Processes job descriptions and resumes.
+- Extracts technical skills.
+- Compares candidate skills against job requirements.
+- Calculates a matching percentage.
+- Identifies matched and missing skills.
+- Stores screening records in a cloud database.
+- Stores uploaded documents in private cloud storage.
 
 ## 3. Project Objectives
 
-1. Develop a web-based resume screening application.
+1. Develop a cloud-deployed resume screening application.
 2. Support PDF and DOCX document uploads.
-3. Extract text and identify predefined technical skills.
-4. Compare candidate skills against job requirements.
-5. Calculate a transparent matching percentage.
-6. Store documents in private object storage.
-7. Store structured records in PostgreSQL.
+3. Extract text from resumes and job descriptions.
+4. Identify predefined technical skills.
+5. Implement a transparent skill-matching algorithm.
+6. Display matching percentage and missing skills.
+7. Integrate PostgreSQL and cloud object storage.
 8. Containerize the application using Docker.
-9. Deploy the application using cloud infrastructure.
-10. Demonstrate cloud computing concepts through a working application.
+9. Deploy the application on a cloud platform.
+10. Demonstrate cloud computing architecture and workflow integration.
+
+---
 
 ## 4. Technology Stack
 
-| Component | Technology | Purpose |
+| Layer | Technology | Purpose |
 |---|---|---|
-| Programming language | Python 3.11 | Application logic |
-| Backend | Flask | Web server and REST API |
-| Frontend | HTML, CSS, JavaScript | User interface |
-| PDF processing | PyMuPDF | PDF text extraction |
-| DOCX processing | python-docx | Word document extraction |
-| Database | PostgreSQL | Structured data storage |
-| ORM | SQLAlchemy | Database operations |
-| Cloud database | Neon PostgreSQL | Managed database |
+| Frontend | HTML | Application structure |
+| Styling | CSS | User interface design |
+| Client-side logic | JavaScript | Uploads and API communication |
+| Backend | Python 3.11 | Application logic |
+| Web framework | Flask | Web server and REST API |
+| PDF extraction | PyMuPDF | Extract PDF text |
+| DOCX extraction | python-docx | Extract Word document text |
+| Skill extraction | Python regex and predefined dictionary | Identify technical skills |
+| ORM | SQLAlchemy | Database interaction |
+| Database | PostgreSQL | Structured data |
+| Cloud database | Neon | Managed PostgreSQL |
 | Cloud storage | Neon Object Storage | Private document storage |
 | Containerization | Docker | Application packaging |
-| Local services | Docker Compose | Local PostgreSQL |
-| Cloud deployment | Render | Web application hosting |
-| Version control | Git and GitHub | Source-code management |
+| Local orchestration | Docker Compose | Local PostgreSQL service |
+| Cloud hosting | Render | Application deployment |
+| Version control | Git | Source-code management |
+| Repository | GitHub | Code hosting |
 
-## 5. System Architecture
+---
 
-The application is implemented as **one Flask web service containing five workflow modules**. These modules are not separate microservices.
+# 5. System Architecture
 
-### Architecture Diagram
+The application follows a modular architecture consisting of a presentation layer, Flask application layer, five internal workflow stations, database layer, and cloud object-storage layer.
+
+The five stations are modules inside one Flask application. They are not independently deployed microservices.
+
+## 5.1 High-Level Architecture Diagram
 
 ```mermaid
 flowchart TB
-    U[Recruiter / User]
-    UI[Web Interface<br/>HTML, CSS, JavaScript]
-    APP[Flask Application<br/>Docker Container on Render]
+    USER[Recruiter / User]
 
-    subgraph WF[Five Workflow Modules]
-        A[1. Ingestion]
-        B[2. Extraction]
-        C[3. Matching]
-        D[4. Validation and Storage]
-        E[5. Delivery and Analytics]
+    subgraph PRESENTATION[Presentation Layer]
+        UI[Web Interface<br/>HTML CSS JavaScript]
     end
 
-    DB[(Neon PostgreSQL)]
-    S3[(Neon Private Object Storage)]
+    subgraph CLOUD_APP[Application Layer - Render]
+        FLASK[Flask Application<br/>Docker Container]
 
-    U --> UI
-    UI -->|HTTPS / REST API| APP
-    APP --> A
-    A --> B
-    B --> C
-    C --> D
-    D -->|Document files| S3
-    D -->|Structured records| DB
-    D --> E
-    E --> APP
-    APP -->|JSON response| UI
-    UI --> U
+        subgraph WORKFLOW[Five Workflow Stations]
+            S1[Station 1<br/>Ingestion]
+            S2[Station 2<br/>Extraction]
+            S3[Station 3<br/>Matching]
+            S4[Station 4<br/>Validation and Storage]
+            S5[Station 5<br/>Delivery and Analytics]
+        end
+    end
+
+    subgraph CLOUD_DATA[Cloud Data Layer - Neon]
+        DB[(PostgreSQL Database)]
+        STORAGE[(Private Object Storage)]
+    end
+
+    USER --> UI
+    UI -->|HTTPS / REST API| FLASK
+    FLASK --> S1
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> DB
+    S4 --> STORAGE
+    S4 --> S5
+    S5 --> FLASK
+    FLASK -->|JSON Response| UI
 ```
 
-### Architecture Explanation
+## 5.2 Architecture Components
 
-**1. Presentation Layer**
+### Presentation Layer
 
-The frontend provides the recruiter with an interface to upload documents, review extracted skills, and view matching results.
+The presentation layer provides the recruiter-facing interface.
 
-**2. Application Layer**
+Responsibilities:
 
-The Flask application handles HTTP requests, validates inputs, coordinates workflow modules, and returns JSON responses.
+- Upload job descriptions.
+- Upload candidate resumes.
+- Review extracted skills.
+- Submit screening requests.
+- View matching results.
 
-**3. Processing Layer**
+### Application Layer
 
-Five internal modules perform ingestion, extraction, matching, validation/storage, and result delivery.
+The Flask application handles:
 
-**4. Database Layer**
+- HTTP requests.
+- REST API endpoints.
+- File validation.
+- Workflow orchestration.
+- Error handling.
+- Database and storage integration.
 
-Neon PostgreSQL stores job details, resume metadata, and matching results.
+### Processing Layer
 
-**5. Object Storage Layer**
+The processing layer contains five workflow stations. Each station performs a specific responsibility in the document-screening process.
 
-Neon private object storage stores the uploaded resume and job-description files.
+### Database Layer
 
-**6. Deployment Layer**
+Neon PostgreSQL stores:
 
-The Flask application is packaged in a Docker image and deployed as a web service on Render.
+- Job information.
+- Resume metadata.
+- Detected skills.
+- Matching percentages.
+- Matched and missing skills.
 
-## 6. Five-Stage Workflow Pipeline
+### Object Storage Layer
 
-The application processes documents through five sequential stages.
+Neon private object storage stores uploaded resume and job-description files.
 
-```mermaid
-flowchart TD
-    START([Start])
-    A[Stage 1: Ingestion]
-    B[Stage 2: Extraction]
-    C[Stage 3: Matching]
-    D[Stage 4: Validation and Storage]
-    E[Stage 5: Delivery and Analytics]
-    END([Results Displayed])
+The database stores the corresponding storage keys rather than the document contents.
 
-    START --> A
-    A -->|Validated PDF / DOCX| B
-    B -->|Extracted text and skills| C
-    C -->|Match percentage and skill comparison| D
-    D -->|Stored files and database records| E
-    E --> END
-```
+### Deployment Layer
 
-### Stage 1 — Ingestion
+The application runs in a Docker container deployed through Render.
 
-- Accepts a job description and candidate resume.
-- Supports PDF and DOCX formats.
-- Checks file extensions and document content.
-- Rejects unsupported file types.
-- Enforces a 5 MB limit per document.
-- Validates required inputs.
+The application communicates with Neon using secure network connections.
 
-### Stage 2 — Extraction
+---
 
-- Extracts text from PDF files using PyMuPDF.
-- Extracts text from DOCX files using python-docx.
-- Identifies known technical skills using pattern matching.
-- Extracts potential required skills from job descriptions.
-- Allows the recruiter to review and edit extracted requirements.
+# 6. Five Workflow Stations
 
-### Stage 3 — Matching
+The central feature of this project is its five-stage workflow architecture.
 
-- Compares candidate skills with required job skills.
-- Identifies matched skills.
-- Identifies missing skills.
-- Calculates the matching percentage.
+Each station has a separate responsibility and passes its output to the next station.
 
-### Stage 4 — Validation and Storage
+## Station 1 — Ingestion Station
 
-- Validates processing results.
-- Stores uploaded documents in private object storage.
-- Saves job information in PostgreSQL.
-- Saves resume metadata in PostgreSQL.
-- Saves matching results and associated skill information.
-- Uses a database transaction for related workflow records.
+<details>
+<summary>Station responsibilities and processing</summary>
 
-### Stage 5 — Delivery and Analytics
+**Purpose:** Accept and validate uploaded documents.
 
-- Returns the matching percentage.
-- Displays matched skills.
-- Displays missing skills.
-- Returns the associated job, resume, and match-result identifiers.
-- Presents the results in the web interface.
+**Input:**
+- Job description PDF/DOCX.
+- Candidate resume PDF/DOCX.
 
-## 7. Resume Matching Algorithm
+**Processing:**
+1. Receive uploaded files.
+2. Check whether required files are present.
+3. Validate file extensions.
+4. Validate file content.
+5. Check that documents are not empty.
+6. Enforce the 5 MB size limit per document.
+7. Prepare validated document data for extraction.
 
-The application uses a transparent skill-based matching formula.
+**Output:**
+- Validated document bytes.
+- File type.
+- File size.
+- Processing status.
 
-### Matching Formula
+**Relevant module:** `app/workflow/ingestion.py`
+
+</details>
+
+## Station 2 — Extraction Station
+
+<details>
+<summary>Station responsibilities and processing</summary>
+
+**Purpose:** Extract document text and identify technical skills.
+
+**Input:**
+- Validated job description.
+- Validated candidate resume.
+
+**Processing:**
+1. Read PDF documents using PyMuPDF.
+2. Read DOCX documents using python-docx.
+3. Extract document text.
+4. Identify predefined technical skills.
+5. Extract potential required skills from the job description.
+6. Prepare detected resume skills.
+
+**Output:**
+- Extracted job-description text.
+- Extracted resume text.
+- Identified job skills.
+- Identified candidate skills.
+
+**Relevant modules:**
+- `app/workflow/extraction.py`
+- `app/skill_extractor.py`
+- `app/resume_parser.py`
+
+**Important:** The current implementation uses a predefined skills dictionary and pattern matching. It does not use advanced AI-based NLP or OCR.
+
+</details>
+
+## Station 3 — Matching Station
+
+<details>
+<summary>Station responsibilities and processing</summary>
+
+**Purpose:** Compare candidate skills with job requirements.
+
+**Input:**
+- Required job skills.
+- Candidate detected skills.
+
+**Processing:**
+1. Normalize skill names.
+2. Compare candidate skills with required skills.
+3. Identify matched skills.
+4. Identify missing skills.
+5. Calculate the matching percentage.
+
+**Matching formula:**
 
 \[
 \text{Match Percentage} =
 \frac{\text{Matched Required Skills}}
-{\text{Total Required Skills}}
-\times 100
+{\text{Total Required Skills}}\times100
 \]
 
-### Example
+**Output:**
+- Matching percentage.
+- Matched skills.
+- Missing skills.
 
-Suppose a job description requires:
+**Relevant module:** `app/workflow/matching_station.py`
 
-- Python
-- SQL
-- Flask
-- Docker
-- JavaScript
+</details>
 
-The candidate possesses:
+## Station 4 — Validation and Storage Station
 
-- Python
-- SQL
-- Flask
+<details>
+<summary>Station responsibilities and processing</summary>
 
-Therefore:
+**Purpose:** Validate processing results and persist application data.
 
-- Total required skills = 5
-- Matched required skills = 3
-- Missing skills = 2
+**Input:**
+- Job information.
+- Candidate resume metadata.
+- Matching results.
+- Uploaded document bytes.
 
-\[
-\text{Match Percentage} = \frac{3}{5}\times100=60\%
-\]
+**Processing:**
+1. Validate the workflow result.
+2. Generate storage keys.
+3. Upload resume to private object storage.
+4. Upload job description to private object storage.
+5. Save job information in PostgreSQL.
+6. Save resume metadata in PostgreSQL.
+7. Save match results in PostgreSQL.
+8. Handle database failures and clean up uploaded objects where possible.
 
-**Result: 60% match**
+**Output:**
+- Job ID.
+- Resume ID.
+- Match result ID.
+- Document storage keys.
+- Persisted screening records.
 
-The application also displays the matched and missing skills separately.
+**Relevant modules:**
+- `app/workflow/storage_station.py`
+- `app/storage/storage_service.py`
+- `app/storage/s3_storage.py`
+- `app/database/workflow_repository.py`
 
-The current implementation uses a predefined skills dictionary and pattern matching. It does not use an advanced AI model or machine-learning ranking system.
+</details>
 
-## 8. Database Design
+## Station 5 — Delivery and Analytics Station
 
-The application uses PostgreSQL through SQLAlchemy.
+<details>
+<summary>Station responsibilities and processing</summary>
 
-### Main Database Tables
+**Purpose:** Deliver screening results to the frontend.
 
-| Table | Purpose |
+**Input:**
+- Matching result.
+- Database record identifiers.
+- Workflow status.
+
+**Processing:**
+1. Prepare the final result.
+2. Confirm successful workflow completion.
+3. Prepare response data.
+4. Return a JSON response to the frontend.
+
+**Output:**
+- Match percentage.
+- Matched skills.
+- Missing skills.
+- Job ID.
+- Resume ID.
+- Match result ID.
+- Workflow status.
+
+**Relevant module:** `app/workflow/delivery_station.py`
+
+</details>
+
+---
+
+# 7. Complete Workflow Pipeline
+
+## 7.1 Main Processing Flowchart
+
+```mermaid
+flowchart TD
+    START([Recruiter Opens Application])
+
+    JD[Upload Job Description]
+    RES[Upload Candidate Resume]
+
+    CHECK{Both Documents Valid?}
+
+    ING[Station 1: Ingestion]
+    EXT[Station 2: Extraction]
+    REVIEW[Recruiter Reviews Extracted Job Skills]
+    MATCH[Station 3: Matching]
+    STORE[Station 4: Validation and Storage]
+    DB[(Save Records in PostgreSQL)]
+    OBJ[(Upload Documents to Private Object Storage)]
+    DEL[Station 5: Delivery]
+    RESULT[Display Screening Results]
+
+    ERROR[Return Validation Error]
+    END([Workflow Completed])
+
+    START --> JD
+    START --> RES
+    JD --> CHECK
+    RES --> CHECK
+
+    CHECK -->|No| ERROR
+    CHECK -->|Yes| ING
+
+    ING --> EXT
+    EXT --> REVIEW
+    REVIEW --> MATCH
+    MATCH --> STORE
+
+    STORE --> DB
+    STORE --> OBJ
+
+    DB --> DEL
+    OBJ --> DEL
+    DEL --> RESULT
+    RESULT --> END
+```
+
+## 7.2 Document Preview Workflow
+
+Before final screening, the recruiter can preview the skills extracted from a job description.
+
+```mermaid
+flowchart TD
+    A([Upload Job Description])
+    B[Validate File]
+    C[Extract Document Text]
+    D[Identify Known Technical Skills]
+    E[Return Extracted Skills]
+    F[Recruiter Reviews and Edits Skills]
+    G([Skills Ready for Matching])
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+```
+
+The preview endpoint is:
+
+`POST /api/v1/workflow/preview`
+
+The preview operation does not persist the job or resume records.
+
+## 7.3 Matching Logic Flowchart
+
+```mermaid
+flowchart TD
+    A([Receive Required Skills])
+    B[Receive Candidate Skills]
+    C[Normalize Skill Names]
+    D[Compare Both Skill Sets]
+    E[Identify Matched Skills]
+    F[Identify Missing Skills]
+    G[Count Total Required Skills]
+    H[Calculate Matching Percentage]
+    I([Return Matching Results])
+
+    A --> C
+    B --> C
+    C --> D
+    D --> E
+    D --> F
+    E --> G
+    F --> G
+    G --> H
+    H --> I
+```
+
+## 7.4 Error Handling Flowchart
+
+```mermaid
+flowchart TD
+    A([Document Upload])
+    B{Required File Present?}
+    C{PDF or DOCX?}
+    D{Within 5 MB?}
+    E{Valid Document Content?}
+    F[Continue Processing]
+    X[Return Appropriate Error]
+
+    A --> B
+    B -->|No| X
+    B -->|Yes| C
+    C -->|No| X
+    C -->|Yes| D
+    D -->|No| X
+    D -->|Yes| E
+    E -->|No| X
+    E -->|Yes| F
+```
+
+---
+
+# 8. Resume Matching Algorithm
+
+The system uses skill-based comparison.
+
+### Example Job Requirements
+
+```text
+Python
+SQL
+Flask
+Docker
+JavaScript
+```
+
+### Example Candidate Skills
+
+```text
+Python
+SQL
+Flask
+HTML
+CSS
+```
+
+### Comparison
+
+| Required Skill | Candidate Has Skill? |
 |---|---|
-| `jobs` | Stores job titles, company details, required skills and job-description metadata |
-| `resumes` | Stores resume metadata, detected skills and storage references |
-| `match_results` | Stores matching percentages, matched skills and missing skills |
+| Python | Yes |
+| SQL | Yes |
+| Flask | Yes |
+| Docker | No |
+| JavaScript | No |
 
-### Entity Relationship Diagram
+### Final Result
+
+| Metric | Value |
+|---|---:|
+| Total required skills | 5 |
+| Matched skills | 3 |
+| Missing skills | 2 |
+| Match percentage | 60% |
+
+The matching percentage is based on required skills only. Additional candidate skills do not increase the score.
+
+---
+
+# 9. Database Architecture
+
+The project uses Neon PostgreSQL with SQLAlchemy.
+
+## 9.1 Database Tables
+
+| Table | Description |
+|---|---|
+| `jobs` | Job title, company, required skills, and job-description metadata |
+| `resumes` | Original filename, file type, size, storage key, and detected skills |
+| `match_results` | Job/resume relationships, match percentage, matched and missing skills |
+
+## 9.2 Entity Relationship Diagram
 
 ```mermaid
 erDiagram
@@ -257,6 +541,7 @@ erDiagram
         string company
         json required_skills
         string job_description_filename
+        string job_description_file_type
         string job_description_storage_key
         datetime created_at
     }
@@ -273,8 +558,8 @@ erDiagram
 
     MATCH_RESULTS {
         integer id PK
-        integer resume_id FK
         integer job_id FK
+        integer resume_id FK
         float match_percentage
         json matched_skills
         json missing_skills
@@ -282,87 +567,174 @@ erDiagram
     }
 ```
 
-The uploaded documents are stored separately in object storage. The database keeps their metadata and storage keys.
-
-## 9. Cloud Infrastructure
-
-### Cloud Services Used
-
-| Service | Provider | Responsibility |
-|---|---|---|
-| Application hosting | Render | Runs the Flask Docker container |
-| Managed database | Neon | Hosts PostgreSQL |
-| Object storage | Neon | Stores uploaded documents privately |
-| Source-code hosting | GitHub | Stores project source code |
-
-### Cloud Request Flow
+## 9.3 Data Storage Flow
 
 ```mermaid
 flowchart LR
-    B[Recruiter Browser]
-    R[Render<br/>Flask + Docker]
-    N[(Neon PostgreSQL)]
-    O[(Neon Private Object Storage)]
+    A[Flask Application]
+    B[Resume and Job Description]
+    C[(Neon Object Storage)]
+    D[Metadata and Storage Keys]
+    E[(Neon PostgreSQL)]
 
-    B -->|HTTPS Request| R
-    R -->|TLS Database Connection| N
-    R -->|HTTPS S3-Compatible API| O
-    R -->|JSON Response| B
+    A --> B
+    B --> C
+    A --> D
+    D --> E
 ```
 
-### Cloud Computing Concepts Demonstrated
+Documents are stored in private object storage. PostgreSQL stores document metadata and references, along with the screening records.
 
-- **Compute:** Flask application running in a cloud-hosted Docker container.
-- **Storage:** Uploaded documents stored in private cloud object storage.
-- **Database:** Managed PostgreSQL database.
-- **Networking:** HTTPS requests, REST API communication, and secure database connectivity.
-- **Containerization:** Docker packages the application and dependencies.
-- **Security:** Environment variables, private object storage, file validation, and TLS connections.
-- **Deployment:** GitHub source code deployed through Render.
+---
 
-## 10. REST API Endpoints
+# 10. Cloud Deployment Architecture
 
-| Method | Endpoint | Description |
+The application uses three main cloud components.
+
+| Component | Service | Role |
 |---|---|---|
-| GET | `/` | Loads the web application |
-| GET | `/api/v1/health` | Health-check endpoint |
-| POST | `/api/v1/workflow/preview` | Extracts skills from an uploaded job description |
-| POST | `/api/v1/workflow/run` | Processes the job description and candidate resume |
+| Compute | Render | Runs Dockerized Flask application |
+| Database | Neon PostgreSQL | Stores structured application records |
+| Storage | Neon Object Storage | Stores uploaded documents |
+
+## 10.1 Deployment Diagram
+
+```mermaid
+flowchart TB
+    USER[Recruiter Browser]
+
+    subgraph GITHUB[Source Control]
+        REPO[GitHub Repository]
+    end
+
+    subgraph RENDER[Render Cloud]
+        DOCKER[Docker Container]
+        FLASK[Gunicorn + Flask Application]
+        DOCKER --> FLASK
+    end
+
+    subgraph NEON[Neon Cloud]
+        PG[(PostgreSQL)]
+        S3[(Private Object Storage)]
+    end
+
+    USER -->|HTTPS| FLASK
+    REPO -->|Deployment Integration| DOCKER
+    FLASK -->|TLS Database Connection| PG
+    FLASK -->|HTTPS S3-Compatible API| S3
+    FLASK -->|JSON Response| USER
+```
+
+## 10.2 Networking
+
+- Browser to Flask: HTTPS.
+- Flask to Neon PostgreSQL: TLS-enabled database connection.
+- Flask to Neon Object Storage: HTTPS S3-compatible API.
+- GitHub to Render: secure deployment integration.
+
+## 10.3 Containerization
+
+Docker packages the application and Python dependencies into a container image.
+
+Docker Compose is used for the local PostgreSQL development service.
+
+The cloud deployment runs the Flask application using Gunicorn.
+
+---
+
+# 11. REST API Documentation
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/` | Displays the application interface |
+| GET | `/api/v1/health` | Checks application health |
+| POST | `/api/v1/workflow/preview` | Previews extracted job skills |
+| POST | `/api/v1/workflow/run` | Runs the complete screening workflow |
 
 ### Workflow Preview
 
-The preview endpoint accepts a job description and returns extracted skills for recruiter review.
+Accepts a job description document and returns extracted skills for review.
 
 ### Workflow Run
 
-The workflow endpoint accepts:
+Accepts the job description, candidate resume, job title, company, and reviewed required skills.
 
-- Job-description document
-- Candidate resume
-- Job title
-- Company name
-- Required skills
+Returns:
 
-It returns the matching percentage, matched skills, missing skills, and database record identifiers.
+- Job ID.
+- Resume ID.
+- Match result ID.
+- Match percentage.
+- Matched skills.
+- Missing skills.
+- Detected resume skills.
+- Workflow status.
 
-## 11. Security and Validation
+---
 
-The application implements several basic security controls:
+# 12. Screenshots and Application Demonstration
+
+The following screenshots document the actual application and cloud infrastructure.
+
+### 12.1 Job Description Skill Extraction
+
+Shows technical skills extracted from an uploaded job description.
+
+![Job Description Skill Extraction](docs/screenshots/extract_job_skills.png)
+
+### 12.2 Resume Screening Result
+
+Shows the matching percentage and matched/missing skills.
+
+![Resume Screening Result](docs/screenshots/screening_result.png)
+
+### 12.3 Missing File Validation
+
+Demonstrates validation when a required document is missing.
+
+![Missing File Validation](docs/screenshots/missing_file.png)
+
+### 12.4 Live Render Deployment
+
+Shows the application deployed on Render.
+
+![Render Deployed Dashboard](docs/screenshots/render_deployed_dashboard.png)
+
+### 12.5 Neon Cloud Project
+
+Shows the Neon cloud project and its configured services.
+
+![Neon Project](docs/screenshots/neon_project.png)
+
+### 12.6 Neon SQL Verification
+
+Shows the database query used to verify stored records.
+
+![Neon SQL Verification](docs/screenshots/neon_sql.png)
+
+---
+
+# 13. Security and Validation
+
+The application implements the following controls:
 
 - PDF and DOCX file validation.
-- Maximum file size of 5 MB per document.
-- Empty document validation.
-- Environment variables for sensitive configuration.
+- 5 MB maximum size per document.
+- Empty document checks.
+- Environment-variable-based secrets.
 - `.env` excluded from Git.
-- Private object storage for uploaded documents.
-- HTTPS communication with cloud services.
-- TLS-enabled database connection.
-- Production configuration requiring a secret key.
-- Docker container runs as a non-root application user.
+- Private object storage.
+- TLS database connectivity.
+- Production secret-key validation.
+- Non-root Docker application user.
 
-**Privacy note:** Use synthetic resumes for demonstrations and development. Avoid uploading real personal documents to public repositories or test environments.
+Synthetic documents should be used for development and demonstration.
 
-## 12. Project Folder Structure
+Do not commit real personal resumes, API keys, passwords, or cloud credentials to GitHub.
+
+---
+
+# 14. Project Directory Structure
 
 ```text
 Resume_Screener_Project/
@@ -407,6 +779,15 @@ Resume_Screener_Project/
 │       └── js/
 │           └── script.js
 │
+├── docs/
+│   └── screenshots/
+│       ├── extract_job_skills.png
+│       ├── screening_result.png
+│       ├── missing_file.png
+│       ├── render_deployed_dashboard.png
+│       ├── neon_project.png
+│       └── neon_sql.png
+│
 ├── migrations/
 ├── tests/
 ├── .dockerignore
@@ -418,104 +799,13 @@ Resume_Screener_Project/
 └── README.md
 ```
 
-*This is a representative structure; retain the actual filenames and folders in the repository if they differ.*
+*This is a representative structure. The actual repository may contain additional files.*
 
-## 13. Screenshots and Application Demonstration
+---
 
-The following screenshots demonstrate the application's document processing, resume screening, validation, cloud deployment, and database integration.
+# 15. Installation and Local Execution
 
-### 13.1 Job Description Skill Extraction
-
-Demonstrates the extraction of technical skills from an uploaded job description.
-
-![Job Description Skill Extraction](docs/screenshots/extract_job_skills.png)
-
-### 13.2 Resume Screening Result
-
-Demonstrates the candidate-job matching result, including the matching percentage and matched/missing skills.
-
-![Resume Screening Result](docs/screenshots/screening_result.png)
-
-### 13.3 Missing File Validation
-
-Demonstrates input validation when a required document is not provided.
-
-![Missing File Validation](docs/screenshots/missing_file.png)
-
-### 13.4 Live Application on Render
-
-Demonstrates the deployed application running on Render.
-
-![Render Deployed Application](docs/screenshots/render_deployed_dashboard.png)
-
-### 13.5 Neon Cloud Project
-
-Demonstrates the Neon cloud project configured for PostgreSQL and private object storage.
-
-![Neon Cloud Project](docs/screenshots/neon_project.png)
-
-### 13.6 Neon SQL Database Verification
-
-Demonstrates database verification using SQL queries and the stored job, resume, and matching-result records.
-
-![Neon SQL Verification](docs/screenshots/neon_sql.png)
-
-
-## 14. Testing and Verification
-
-The project includes automated tests and manual integration checks.
-
-### Automated Testing
-
-Run:
-
-```bash
-python -m pytest -v
-```
-
-The project test suite has passed **83 tests** during the development and cloud-integration verification.
-
-### Manual Verification
-
-The following scenarios were tested:
-
-- Successful PDF and DOCX uploads.
-- Unsupported file-type rejection.
-- File-size limit enforcement.
-- Missing document validation.
-- Empty required-skills validation.
-- 100% matching scenario.
-- Partial matching scenario.
-- 0% matching scenario.
-- Database record creation.
-- Cloud object upload and deletion.
-- Live application health check.
-- Live workflow execution.
-
-### Cloud Database Verification
-
-The database was checked using:
-
-```sql
-SELECT
-    (SELECT COUNT(*) FROM jobs) AS total_jobs,
-    (SELECT COUNT(*) FROM resumes) AS total_resumes,
-    (SELECT COUNT(*) FROM match_results) AS total_match_results;
-```
-
-A verified test run returned:
-
-| Record Type | Count |
-|---|---:|
-| Jobs | 4 |
-| Resumes | 4 |
-| Match Results | 4 |
-
-These are development/test records, not production usage statistics.
-
-## 15. Local Setup and Execution
-
-### Prerequisites
+## Prerequisites
 
 - Python 3.11
 - Git
@@ -525,14 +815,14 @@ These are development/test records, not production usage statistics.
 ### Step 1: Clone the Repository
 
 ```bash
-git clone https://github.com/komal-gif/Automated-Resume-Screener-Career-Matcher-Project.git
+git clone https://github.com/kumarikalpana-gif/Automated-Resume-Screener-Career-Matcher-Project.git
 ```
 
 ```bash
 cd Automated-Resume-Screener-Career-Matcher-Project
 ```
 
-### Step 2: Create a Virtual Environment
+### Step 2: Create Virtual Environment
 
 ```bash
 python -m venv venv
@@ -550,11 +840,11 @@ Activate on Windows PowerShell:
 pip install -r requirements.txt
 ```
 
-### Step 4: Configure Environment Variables
+### Step 4: Configure Environment
 
 Create a local `.env` file using the project's environment-variable template.
 
-Configure the local database and storage settings. Do not commit `.env` or share its contents.
+Configure the local database and storage settings. Never commit this file.
 
 ### Step 5: Start PostgreSQL
 
@@ -562,13 +852,13 @@ Configure the local database and storage settings. Do not commit `.env` or share
 docker compose up -d
 ```
 
-### Step 6: Initialize the Database
+### Step 6: Initialize Database
 
 ```bash
 python -m app.database.init_db
 ```
 
-### Step 7: Start the Application
+### Step 7: Run Flask Application
 
 ```bash
 python -m app.app
@@ -578,100 +868,132 @@ Open:
 
 `http://127.0.0.1:5000/`
 
-### Step 8: Run Tests
+### Step 8: Execute Tests
 
 ```bash
 python -m pytest -v
 ```
 
-## 16. Docker Deployment
+---
 
-Build the Docker image:
+# 16. Testing and Quality Assurance
+
+The application was tested using automated unit tests and manual integration tests.
+
+### Automated Testing
+
+The test suite achieved:
+
+**83 passed tests**
+
+Command:
 
 ```bash
-docker build -t resume-screener:local .
+python -m pytest -v
 ```
 
-Run the container with the required environment variables configured:
+### Manual Test Scenarios
 
-```bash
-docker run --env-file .env -p 10000:10000 resume-screener:local
+| Test Scenario | Expected Result |
+|---|---|
+| Valid PDF upload | Accepted |
+| Valid DOCX upload | Accepted |
+| Unsupported TXT upload | Rejected |
+| Document above 5 MB | Rejected |
+| Missing resume | Validation error |
+| Missing job description | Validation error |
+| Empty required skills | Validation error |
+| All required skills matched | 100% |
+| Half required skills matched | 50% |
+| No required skills matched | 0% |
+| Successful workflow | Database records saved |
+| Successful cloud upload | Documents stored privately |
+
+### Cloud Database Verification
+
+SQL query:
+
+```sql
+SELECT
+    (SELECT COUNT(*) FROM jobs) AS total_jobs,
+    (SELECT COUNT(*) FROM resumes) AS total_resumes,
+    (SELECT COUNT(*) FROM match_results) AS total_match_results;
 ```
 
-The Docker container runs the Flask application using Gunicorn.
+Verified development/test result:
 
-## 17. Live Cloud Deployment
+| Database Table | Records |
+|---|---:|
+| Jobs | 4 |
+| Resumes | 4 |
+| Match Results | 4 |
 
-The application is deployed using:
+---
 
-- **Render:** Web application hosting.
-- **Neon:** Managed PostgreSQL database.
-- **Neon Object Storage:** Private uploaded-document storage.
-- **GitHub:** Source-code repository and deployment integration.
+# 17. Current Limitations
 
-The Render service is configured to deploy from the project's GitHub repository.
-
-The cloud application uses environment variables for its production configuration. Cloud credentials must never be committed to GitHub.
-
-**Deployment URL:** [Insert your Render service URL here]
-
-## 18. Current Limitations
-
-The current implementation has the following limitations:
-
-1. Skill extraction uses a predefined dictionary and pattern matching.
+1. Skill extraction uses predefined keywords and pattern matching.
 2. Scanned PDFs requiring OCR are not supported.
-3. The application does not currently use advanced NLP or machine-learning models.
-4. Workflow execution is synchronous.
-5. The five workflow stations are modules within a single Flask service.
-6. The application does not currently implement a distributed task queue.
-7. The matching percentage is based on required skills, not a complete assessment of candidate suitability.
+3. Advanced NLP and machine-learning models are not implemented.
+4. The workflow executes synchronously.
+5. The five workflow stations are modules within one Flask service.
+6. A distributed task queue is not implemented.
+7. Matching percentage represents required-skill overlap, not a complete measure of candidate suitability.
+8. Authentication and role-based recruiter access are not currently implemented.
 
-## 19. Future Enhancements
+---
 
-Possible future improvements include:
+# 18. Future Enhancements
 
 - Advanced NLP-based skill extraction.
-- OCR support for scanned documents.
-- Semantic skill matching and synonym detection.
+- OCR for scanned documents.
+- Semantic matching and skill synonym detection.
 - Candidate ranking across multiple resumes.
-- Recruiter dashboards and analytics.
-- Authentication and role-based access control.
-- Background task processing for large workloads.
-- Resume retention and deletion management.
-- More comprehensive monitoring and audit logging.
+- Recruiter dashboard and analytics.
+- User authentication and role-based access.
+- Background job processing.
+- Resume retention and deletion controls.
+- Expanded monitoring and audit logging.
 
-## 20. Learning Outcomes
+---
 
-This project demonstrates practical application of:
+# 19. Learning Outcomes
+
+This project demonstrates:
 
 - Cloud computing architecture.
-- Flask web application development.
-- REST API design.
-- PostgreSQL database integration.
-- Object storage integration.
+- Flask backend development.
+- REST API communication.
+- Document processing.
+- PostgreSQL integration.
+- Cloud object storage.
 - Docker containerization.
 - Environment-based configuration.
 - Secure cloud connectivity.
+- Cloud application deployment.
 - Git and GitHub version control.
-- Cloud deployment and testing.
+- Automated testing and integration testing.
 
-## 21. Conclusion
+---
 
-The Automated Resume Screener & Career Matcher demonstrates how a web application can combine document processing, skill-based matching, relational database storage, private object storage, containerization, and cloud deployment.
+# 20. Conclusion
 
-It provides a working foundation for automated resume screening while demonstrating important cloud computing concepts through an integrated application.
+The Automated Resume Screener & Career Matcher demonstrates an integrated cloud application that combines document ingestion, text extraction, skill-based matching, database management, object storage, containerization, and cloud deployment.
+
+Its five-stage workflow provides a modular structure for processing job descriptions and candidate resumes.
+
+The project demonstrates practical cloud computing concepts through a working application deployed using Render and Neon.
 
 ---
 
 ## Project Repository
 
 **GitHub:**  
-https://github.com/komal-gif/Automated-Resume-Screener-Career-Matcher-Project
+https://github.com/kumarikalpana-gif/Automated-Resume-Screener-Career-Matcher-Project
 
-**Project Type:** Cloud Computing PBL  
+**Project Category:** Cloud Computing PBL  
 **Backend:** Flask  
-**Database:** PostgreSQL  
-**Storage:** Neon Object Storage  
+**Database:** Neon PostgreSQL  
+**Object Storage:** Neon Object Storage  
 **Containerization:** Docker  
 **Deployment:** Render
