@@ -4,8 +4,9 @@
 
 **A Cloud-Based Resume Screening and Career Matching System**
 
-\<p align="center">   \<a href="[https://automated-resume-screener-career-matcher.onrender.com](https://automated-resume-screener-career-matcher.onrender.com)">     \<strong>🚀 LIVE DEMO — OPEN APPLICATION\</strong>   \</a>   |   \<a href="[https://github.com/kumarikalpana-gif/Automated-Resume-Screener-Career-Matcher-Project](https://github.com/kumarikalpana-gif/Automated-Resume-Screener-Career-Matcher-Project)">     \<strong>📂 GITHUB REPOSITORY\</strong>   \</a> \</p>
+🚀 **[LIVE DEMO — OPEN APPLICATION](https://automated-resume-screener-career-matcher.onrender.com)**
 
+📂 **[GITHUB REPOSITORY](https://github.com/kumarikalpana-gif/Automated-Resume-Screener-Career-Matcher-Project)**
 ---
 
 ## 1. Project Overview
