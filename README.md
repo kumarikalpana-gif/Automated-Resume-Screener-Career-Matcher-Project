@@ -1,7 +1,10 @@
 # Automated Resume Screener & Career Matcher
+
 ### Cloud Computing Project-Based Learning (PBL)
 
 **A Cloud-Based Resume Screening and Career Matching System**
+
+\<p align="center">   \<a href="[https://automated-resume-screener-career-matcher.onrender.com](https://automated-resume-screener-career-matcher.onrender.com)">     \<strong>🚀 LIVE DEMO — OPEN APPLICATION\</strong>   \</a>   |   \<a href="[https://github.com/kumarikalpana-gif/Automated-Resume-Screener-Career-Matcher-Project](https://github.com/kumarikalpana-gif/Automated-Resume-Screener-Career-Matcher-Project)">     \<strong>📂 GITHUB REPOSITORY\</strong>   \</a> \</p>
 
 ---
 
@@ -640,6 +643,25 @@ Docker Compose is used for the local PostgreSQL development service.
 
 The cloud deployment runs the Flask application using Gunicorn.
 
+## 10.4 Live Application
+
+The Automated Resume Screener & Career Matcher is deployed on Render.
+
+**Live Application:**  
+https://automated-resume-screener-career-matcher.onrender.com
+
+**Deployment Platform:** Render  
+**Containerization:** Docker  
+**Backend:** Flask + Gunicorn  
+**Database:** Neon PostgreSQL  
+**Object Storage:** Neon Object Storage
+
+Click the link below to access the deployed application:
+
+[🚀 Open Automated Resume Screener & Career Matcher](https://automated-resume-screener-career-matcher.onrender.com)
+
+*Note: The free Render service may sleep after inactivity. Initial loading can take some time while the service starts.*
+
 ---
 
 # 11. REST API Documentation
@@ -986,9 +1008,12 @@ The project demonstrates practical cloud computing concepts through a working ap
 
 ---
 
-## Project Repository
+## Project Links
 
-**GitHub:**  
+**Live Application:**  
+https://automated-resume-screener-career-matcher.onrender.com
+
+**GitHub Repository:**  
 https://github.com/kumarikalpana-gif/Automated-Resume-Screener-Career-Matcher-Project
 
 **Project Category:** Cloud Computing PBL  
